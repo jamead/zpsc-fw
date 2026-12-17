@@ -164,26 +164,42 @@ module top_tb;
   // Example stimulus (replace with your actual test cases)
   initial begin
 
-    //`ZYNQ_VIP.por_srstb_reset(1'b1); 
+    #1us;
+    $display("%m at %0t: asserting FCLK_RESET0_N", $realtime);
+    `zynq.fpga_soft_reset(32'h0000_0001);
+
+    #2us;
+    $display("%m at %0t: releasing FCLK_RESET0_N", $realtime);
+    `zynq.fpga_soft_reset(32'h0000_0000);
+
+    #2us;
+
+
+
+    //`zynq.por_srstb_reset(1'b1); 
     //#200; 
-    //`ZYNQ_VIP.por_srstb_reset(1'b0); 
-    //`ZYNQ_VIP.fpga_soft_reset(32'h1); 
+    //`zynq.por_srstb_reset(1'b0); 
+    //`zynq.fpga_soft_reset(32'h1); 
     //#2000 ;  // This delay depends on your clock frequency. It should be at least 16 clock cycles.  
-    //`ZYNQ_VIP.por_srstb_reset(1'b1); 
-    //`ZYNQ_VIP.fpga_soft_reset(32'h0); 
+    //`zynq.por_srstb_reset(1'b1); 
+    //`zynq.fpga_soft_reset(32'h0); 
     //#2000 ; 
 
-    #2;
-    //Write the FP LEDs
-    `zynq.write_data(32'h43C00004,4, 32'h1, resp);      
-    `zynq.write_data(32'h43C00004,4, 32'h2, resp);    
-    `zynq.write_data(32'h43C00004,4, 32'h3, resp);  
-    
-    // Set Test trigger
-    //`zynq.write_data(32'h43C0030C,4, 32'h1, resp);  
-    //#100;
-    //`zynq.write_data(32'h43C0030C,4, 32'h0, resp);    
-    //#1000;           
+
+    //write DAC opmode to smooth
+    `zynq.write_data(32'h43C0022C,4, 32'h0, resp);
+    #200 //wait 200 ns
+    //write DAC setpoint
+    `zynq.write_data(32'h43C00228,4, 32'h1234, resp);
+    #200 //wait 200 ns      
+
+
+    #1000000 // wait 1ms
+
+    `zynq.write_data(32'h43C00228,4, 32'h1234, resp);
+    #200 //wait 200 ns    
+
+       
 
     //write the dcct gain and offset
     `zynq.write_data(32'h43C00150,4, 32'h20, resp);   //ps1 dcct0 offset 
@@ -199,18 +215,13 @@ module top_tb;
     `zynq.write_data(32'h43C00124,4, 32'h3FFFF, resp); //ps1 dac gain   
      #200        
         
-    //write DAC setpoint
-    `zynq.write_data(32'h43C00128,4, 32'h1234, resp);
-    #200
-    `zynq.write_data(32'h43C00108,4, 32'h1000, resp); 
-    #200
+
+
 
     
 
     
        
-    //write DAC opmode to smooth
-    `zynq.write_data(32'h43C0010C,4, 32'h0, resp);     
 
 
     `zynq.write_data(32'h43C00118,4, 32'd10, resp);  //set ramplen

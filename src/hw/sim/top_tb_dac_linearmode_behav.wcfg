@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="top_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="axi_vip_pkg" />
+            <top_module name="common" />
+            <top_module name="glbl" />
+            <top_module name="pkg_pl_regs" />
+            <top_module name="psc_pkg" />
+            <top_module name="std" />
+            <top_module name="system_xadc_wiz_0_0_family_support" />
+            <top_module name="system_xadc_wiz_0_0_ipif_pkg" />
+            <top_module name="system_xadc_wiz_0_0_proc_common_pkg" />
+            <top_module name="top_tb" />
+            <top_module name="vcomponents" />
+            <top_module name="xil_common_vip_pkg" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
+      <ZoomEndTime time="35.940163 us"></ZoomEndTime>
+      <Cursor1Time time="298.970044 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="254"></NameColumnWidth>
+      <ValueColumnWidth column_width="80"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="19" />
+   <wvobject type="logic" fp_name="/top_tb/dut/sys/processing_system7_0_FCLK_CLK0">
+      <obj_property name="ElementShortName">processing_system7_0_FCLK_CLK0</obj_property>
+      <obj_property name="ObjectShortName">processing_system7_0_FCLK_CLK0</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/sys/processing_system7_0_FCLK_RESET0_N">
+      <obj_property name="ElementShortName">processing_system7_0_FCLK_RESET0_N</obj_property>
+      <obj_property name="ObjectShortName">processing_system7_0_FCLK_RESET0_N</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/pl_reset">
+      <obj_property name="ElementShortName">pl_reset</obj_property>
+      <obj_property name="ObjectShortName">pl_reset</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/sys/proc_sys_reset_0/dcm_locked">
+      <obj_property name="ElementShortName">dcm_locked</obj_property>
+      <obj_property name="ObjectShortName">dcm_locked</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/sys/proc_sys_reset_0/ext_reset_in">
+      <obj_property name="ElementShortName">ext_reset_in</obj_property>
+      <obj_property name="ObjectShortName">ext_reset_in</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/sys/proc_sys_reset_0/peripheral_aresetn">
+      <obj_property name="ElementShortName">peripheral_aresetn[0:0]</obj_property>
+      <obj_property name="ObjectShortName">peripheral_aresetn[0:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac_cntrl">
+      <obj_property name="ElementShortName">dac_cntrl</obj_property>
+      <obj_property name="ObjectShortName">dac_cntrl</obj_property>
+      <obj_property name="isExpanded"></obj_property>
+      <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac_cntrl.numbits_sel">
+         <obj_property name="ElementShortName">.numbits_sel</obj_property>
+         <obj_property name="ObjectShortName">.numbits_sel</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac_cntrl.numchan_sel">
+         <obj_property name="ElementShortName">.numchan_sel</obj_property>
+         <obj_property name="ObjectShortName">.numchan_sel</obj_property>
+      </wvobject>
+      <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac_cntrl.smoothramp_type">
+         <obj_property name="ElementShortName">.smoothramp_type</obj_property>
+         <obj_property name="ObjectShortName">.smoothramp_type</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac_cntrl.ps1">
+         <obj_property name="ElementShortName">.ps1</obj_property>
+         <obj_property name="ObjectShortName">.ps1</obj_property>
+         <obj_property name="isExpanded"></obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac_cntrl.ps2">
+         <obj_property name="ElementShortName">.ps2</obj_property>
+         <obj_property name="ObjectShortName">.ps2</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac_cntrl.ps3">
+         <obj_property name="ElementShortName">.ps3</obj_property>
+         <obj_property name="ObjectShortName">.ps3</obj_property>
+      </wvobject>
+      <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac_cntrl.ps4">
+         <obj_property name="ElementShortName">.ps4</obj_property>
+         <obj_property name="ObjectShortName">.ps4</obj_property>
+      </wvobject>
+   </wvobject>
+   <wvobject type="other" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/state">
+      <obj_property name="ElementShortName">state</obj_property>
+      <obj_property name="ObjectShortName">state</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/cur_setpt">
+      <obj_property name="ElementShortName">cur_setpt[19:0]</obj_property>
+      <obj_property name="ObjectShortName">cur_setpt[19:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/new_setpt">
+      <obj_property name="ElementShortName">new_setpt[19:0]</obj_property>
+      <obj_property name="ObjectShortName">new_setpt[19:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/linear_len">
+      <obj_property name="ElementShortName">linear_len[31:0]</obj_property>
+      <obj_property name="ObjectShortName">linear_len[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/curved_len">
+      <obj_property name="ElementShortName">curved_len[31:0]</obj_property>
+      <obj_property name="ObjectShortName">curved_len[31:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/dy">
+      <obj_property name="ElementShortName">dy[63:0]</obj_property>
+      <obj_property name="ObjectShortName">dy[63:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/dy_per_pt">
+      <obj_property name="ElementShortName">dy_per_pt[63:0]</obj_property>
+      <obj_property name="ObjectShortName">dy_per_pt[63:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/smooth_active">
+      <obj_property name="ElementShortName">smooth_active</obj_property>
+      <obj_property name="ObjectShortName">smooth_active</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/rampout">
+      <obj_property name="ElementShortName">rampout[19:0]</obj_property>
+      <obj_property name="ObjectShortName">rampout[19:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/ramp_curved_active">
+      <obj_property name="ElementShortName">ramp_curved_active</obj_property>
+      <obj_property name="ObjectShortName">ramp_curved_active</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/ramp_linear_active">
+      <obj_property name="ElementShortName">ramp_linear_active</obj_property>
+      <obj_property name="ObjectShortName">ramp_linear_active</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/top_tb/dut/write_dacs/dac1/smooth_linear_mode/total_len">
+      <obj_property name="ElementShortName">total_len[31:0]</obj_property>
+      <obj_property name="ObjectShortName">total_len[31:0]</obj_property>
+   </wvobject>
+</wave_config>
