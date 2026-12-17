@@ -157,49 +157,55 @@ void Calc_WriteRaisedCosineSmooth(u32 chan, s32 new_setpt) {
 	float phase_inc;
 	float ramp_rate, ramp_duration;
 	u32 maindipole_mode;
+	u32 rampactive;
 
+	rampactive = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_RAMPACTIVE_REG + chan*CHBASEADDR);
 	//xil_printf("In Write Cosine Smooth...\r\n");
     //xil_printf("\r\nCalculating Raised Cosine Smooth Ramp Values...\r\n");
 
-	//Cordic Starts at -PI and goes to 0
-	//cordic phase is 1.2.31 format  3.14/4 * 2^31
-	const u32 CORDIC_INIT_PHASE = 421657300U;
+	if (rampactive == 0)
+	  {
+	  //Cordic Starts at -PI and goes to 0
+	  //cordic phase is 1.2.31 format  3.14/4 * 2^31
+	  const u32 CORDIC_INIT_PHASE = 421657300U;
 
 
-    cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
+      cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
 
-	//calculate the length of the smooth length using the ramp rate scale factor
-	ramp_rate = (scalefactors[chan-1].ampspersec / scalefactors[chan-1].dac_dccts) * CONVVOLTSTODACBITS;  // in bits/sec
-	//printf("Ramp Rate: %f (bits/sec) \r\n",ramp_rate);
+	  //calculate the length of the smooth length using the ramp rate scale factor
+	  ramp_rate = (scalefactors[chan-1].ampspersec / scalefactors[chan-1].dac_dccts) * CONVVOLTSTODACBITS;  // in bits/sec
+	  //printf("Ramp Rate: %f (bits/sec) \r\n",ramp_rate);
 
-	ramp_duration = abs(new_setpt - cur_setpt) / ramp_rate;
-	//printf("Ramps Duration: %f (sec)\r\n",ramp_duration);
+	  ramp_duration = abs(new_setpt - cur_setpt) / ramp_rate;
+	  //printf("Ramps Duration: %f (sec)\r\n",ramp_duration);
 
-	// if in main dipole main, ramp duration minimum length is always 2 seconds
-	maindipole_mode = Xil_In32(XPAR_M_AXI_BASEADDR + MAIN_DIPOLE_MODE_REG);
-	if ((ramp_duration < 2) && (maindipole_mode == 1)) {
-	   ramp_duration = 2;
-	   printf("Adjusted Ramp Duration: %f (sec)\r\n",ramp_duration);
-	}
-	num_samples = ramp_duration * SAMPLERATE;
-	//xil_printf("Ramp Duration: %d (samples)\r\n", num_samples);
+	  // if in main dipole main, ramp duration minimum length is always 2 seconds
+	  maindipole_mode = Xil_In32(XPAR_M_AXI_BASEADDR + MAIN_DIPOLE_MODE_REG);
+	  if ((ramp_duration < 2) && (maindipole_mode == 1)) {
+	    ramp_duration = 2;
+	    printf("Adjusted Ramp Duration: %f (sec)\r\n",ramp_duration);
+	  }
+	  num_samples = ramp_duration * SAMPLERATE;
+	  //xil_printf("Ramp Duration: %d (samples)\r\n", num_samples);
 
 
-	smooth_len = (u32)(abs(new_setpt - cur_setpt) / ramp_rate * SAMPLERATE);
-	//xil_printf("Smooth Length: %d\r\n",smooth_len);
+	  smooth_len = (u32)(abs(new_setpt - cur_setpt) / ramp_rate * SAMPLERATE);
+	  //xil_printf("Smooth Length: %d\r\n",smooth_len);
 
-	//calculate phase increment for CORDIC
-	//Cordic Starts at -PI (
-	//cordic phase is 1.2.31 format  3.14/4 * 2^31 = 421657428
-	phase_inc = CORDIC_INIT_PHASE / num_samples;
-	//printf("CORDIC Phase Inc = %f\r\n",phase_inc);
+	  //calculate phase increment for CORDIC
+	  //Cordic Starts at -PI (
+	  //cordic phase is 1.2.31 format  3.14/4 * 2^31 = 421657428
+	  phase_inc = CORDIC_INIT_PHASE / num_samples;
+	  //printf("CORDIC Phase Inc = %f\r\n",phase_inc);
 
-	//write the phase inc
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_PHASEINC_REG + chan*CHBASEADDR, phase_inc);
+	  //write the phase inc
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_PHASEINC_REG + chan*CHBASEADDR, phase_inc);
 
-	//write the new setpoint to kick it off
-	Xil_Out32(XPAR_M_AXI_BASEADDR + DAC_SETPT_REG  + chan*CHBASEADDR, new_setpt);
-
+	  //write the new setpoint to kick it off
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + DAC_SETPT_REG  + chan*CHBASEADDR, new_setpt);
+	  }
+	else
+      xil_printf("Set Point ignored, ramp is currently active...\r\n");
 
 }
 
@@ -219,138 +225,113 @@ void Calc_WriteLinearSmooth(u32 chan, s32 new_setpt) {
 	double dy,dy_per_curve_pt;
 	s64 dy_q16_48, dy_per_pt_q16_48;
 	u32 dy_lo, dy_hi;
+	u32 rampactive;
 
-	xil_printf("In Write Linear Smooth...\r\n");
-	xil_printf("Percent Curved: %d\r\n",percent_curved);
-	percent_curved = (float)smoothramp_percentcurved / 100.0;
+	rampactive = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_RAMPACTIVE_REG + chan*CHBASEADDR);
 
-    xil_printf("\r\nCalculating Linear Smooth Ramp Values...\r\n");
-    cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
-    printf("Current Setpt: %d    %f\r\n", cur_setpt, cur_setpt*CONVDACBITSTOVOLTS);
-    printf("New Setpt    : %d    %f\r\n", new_setpt, new_setpt*CONVDACBITSTOVOLTS);
+	if (rampactive == 0) {
+	  xil_printf("In Write Linear Smooth...\r\n");
+	  xil_printf("Percent Curved: %d\r\n",percent_curved);
+	  percent_curved = (float)smoothramp_percentcurved / 100.0;
 
-	//calculate the length of the smooth length using the ramp rate scale factor
-    ramp_rate = scalefactors[chan-1].ampspersec;
-    printf("Ramp Rate: %f (amps/sec) \r\n",ramp_rate);
-	ramp_rate = (scalefactors[chan-1].ampspersec / scalefactors[chan-1].dac_dccts) * CONVVOLTSTODACBITS;  // in bits/sec
-	printf("Ramp Rate: %f (bits/sec) \r\n",ramp_rate);
+      xil_printf("\r\nCalculating Linear Smooth Ramp Values...\r\n");
+      cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
+      printf("Current Setpt: %d    %f\r\n", cur_setpt, cur_setpt*CONVDACBITSTOVOLTS);
+      printf("New Setpt    : %d    %f\r\n", new_setpt, new_setpt*CONVDACBITSTOVOLTS);
 
-	ramp_duration = abs(new_setpt - cur_setpt) / ramp_rate;
-	printf("Ramps Duration: %f (sec)\r\n",ramp_duration);
+	  //calculate the length of the smooth length using the ramp rate scale factor
+      ramp_rate = scalefactors[chan-1].ampspersec;
+      printf("Ramp Rate: %f (amps/sec) \r\n",ramp_rate);
+	  ramp_rate = (scalefactors[chan-1].ampspersec / scalefactors[chan-1].dac_dccts) * CONVVOLTSTODACBITS;  // in bits/sec
+	  printf("Ramp Rate: %f (bits/sec) \r\n",ramp_rate);
+
+	  ramp_duration = abs(new_setpt - cur_setpt) / ramp_rate;
+	  printf("Ramps Duration: %f (sec)\r\n",ramp_duration);
 
 
-	// if in main dipole main, ramp duration minimum length is always 2 seconds
-	maindipole_mode = Xil_In32(XPAR_M_AXI_BASEADDR + MAIN_DIPOLE_MODE_REG);
-	if ((ramp_duration < 2) && (maindipole_mode == 1)) {
-	   ramp_duration = 2;
-	   printf("Adjusted Ramp Duration: %f (sec)\r\n",ramp_duration);
+	  // if in main dipole main, ramp duration minimum length is always 2 seconds
+	  maindipole_mode = Xil_In32(XPAR_M_AXI_BASEADDR + MAIN_DIPOLE_MODE_REG);
+	  if ((ramp_duration < 2) && (maindipole_mode == 1)) {
+	    ramp_duration = 2;
+	    printf("Adjusted Ramp Duration: %f (sec)\r\n",ramp_duration);
+	  }
+
+	  num_samples = ramp_duration * SAMPLERATE;
+	  xil_printf("Numsamples: %d (samples)\r\n", num_samples);
+
+
+
+      //Ramp has 3 sections
+	  //Beginning curved section is where step size grows from 0 to dy
+	  //Middle Linear section is where step size is always dy
+	  //Ending curved section is where step size shrinks from dy to 0
+
+	  //curved_pts = (u32)(percent_curved * num_samples);
+	  //linear_pts = num_samples - 2 * curved_pts;
+
+	  linear_pts = (1 - 2*percent_curved) * ramp_duration * SAMPLERATE;
+	  curved_pts = percent_curved * ramp_duration * SAMPLERATE;
+      total_pts = linear_pts + 2 * curved_pts;
+      dy = ((double)(new_setpt - cur_setpt)) / ((double)(curved_pts + linear_pts));
+      dy_per_curve_pt = dy / (double) curved_pts;
+      printf("Percent curved     : %f\r\n", percent_curved);
+	  xil_printf("Linear Numpts: %d\r\n",linear_pts);
+	  xil_printf("Curved Numpts: %d\r\n",curved_pts);
+	  xil_printf("Total  Numpts: %d\r\n",total_pts);
+	  printf("dy : %f\r\n",dy);
+	  printf("dy_per_curve_pt: %f\r\n", dy_per_curve_pt);
+
+
+
+	  //write the Linear NumPts
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_LINEAR_LEN_REG + chan*CHBASEADDR, linear_pts);
+
+	  //write the Curved NumPts
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_CURVED_LEN_REG + chan*CHBASEADDR, curved_pts);
+
+	  //write the DeltaY in Q10.22
+	  if (abs(dy) > 511)
+		 dy = 0;
+	  //dy_q10_22 = (s32)lroundf(dy * 4194304.0f);
+	  dy_q16_48 = (s64)llroundf(dy * 281474976710656.0f);
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_REG + chan*CHBASEADDR, dy_q16_48);
+	  printf("Dy Q16.48     : %lld\r\n", (long long)dy_q16_48);
+	  printf("Dy Q16.48 hex : 0x%016llX\r\n", (unsigned long long)dy_q16_48);
+	  //xil_printf("Dy Q16.48 : %d\r\n",dy_q16_48);
+
+	  dy_lo = (u32)(dy_q16_48 & 0xFFFFFFFF);
+	  dy_hi = (u32)(((u64)dy_q16_48 >> 32) & 0xFFFFFFFF);
+	  printf("dy_lo = %d   %x\r\n", dy_lo, dy_lo);
+	  printf("dy hi = %d   %x\r\n", dy_hi, dy_hi);
+
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_LO_REG + chan*CHBASEADDR, (u32)dy_q16_48);
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_HI_REG + chan*CHBASEADDR, (u32)((u64)dy_q16_48 >> 32));
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_LO_REG + chan*CHBASEADDR, 0x556789ab);
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_HI_REG + chan*CHBASEADDR, 0x11223344);
+
+	  //write the DeltaY per pt in Q10.22
+	  if (abs(dy_per_curve_pt) > 511)
+		 dy_per_curve_pt = 0;
+
+	  //dy_per_pt_q10_22 = (s32)lroundf(dy_per_curve_pt * 4194304.0f);
+	  dy_per_pt_q16_48 = (s64)llroundf(dy_per_curve_pt * 281474976710656.0f);
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_REG + chan*CHBASEADDR, dy_per_pt_q16_48);
+	  //xil_printf("DyPerPt Q16.48 : %d\r\n",dy_per_pt_q16_48);
+	  printf("DyPerPt Q16.48     : %lld\r\n", (long long)dy_per_pt_q16_48);
+	  printf("DyPerPt Q16.48 hex : 0x%016llX\r\n", (unsigned long long)dy_per_pt_q16_48);
+
+  	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_LO_REG + chan*CHBASEADDR, (u32)dy_per_pt_q16_48);
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_HI_REG + chan*CHBASEADDR, (u32)((u64)dy_per_pt_q16_48 >> 32));
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_LO_REG + chan*CHBASEADDR, 0x12345678);
+	  //Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_HI_REG + chan*CHBASEADDR, 0x89abcdef);
+
+	  //write the new setpoint to kick it off
+	  Xil_Out32(XPAR_M_AXI_BASEADDR + DAC_SETPT_REG  + chan*CHBASEADDR, new_setpt);
+	  xil_printf("Writing New SetPt: %d\r\n",new_setpt);
 	}
+	else
+      xil_printf("Set Point ignored, ramp is currently active...\r\n");
 
-	num_samples = ramp_duration * SAMPLERATE;
-	xil_printf("Numsamples: %d (samples)\r\n", num_samples);
-
-
-
-    //Ramp has 3 sections
-	//Beginning curved section is where step size grows from 0 to dy
-	//Middle Linear section is where step size is always dy
-	//Ending curved section is where step size shrinks from dy to 0
-
-	//curved_pts = (u32)(percent_curved * num_samples);
-	//linear_pts = num_samples - 2 * curved_pts;
-
-	linear_pts = (1 - 2*percent_curved) * ramp_duration * SAMPLERATE;
-	curved_pts = percent_curved * ramp_duration * SAMPLERATE;
-    total_pts = linear_pts + 2 * curved_pts;
-    dy = ((double)(new_setpt - cur_setpt)) / ((double)(curved_pts + linear_pts));
-    dy_per_curve_pt = dy / (double) curved_pts;
-    printf("Percent curved     : %f\r\n", percent_curved);
-	xil_printf("Linear Numpts: %d\r\n",linear_pts);
-	xil_printf("Curved Numpts: %d\r\n",curved_pts);
-	xil_printf("Total  Numpts: %d\r\n",total_pts);
-	printf("dy : %f\r\n",dy);
-	printf("dy_per_curve_pt: %f\r\n", dy_per_curve_pt);
-
-
-
-	//write the Linear NumPts
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_LINEAR_LEN_REG + chan*CHBASEADDR, linear_pts);
-
-	//write the Curved NumPts
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_CURVED_LEN_REG + chan*CHBASEADDR, curved_pts);
-
-	//write the DeltaY in Q10.22
-	if (abs(dy) > 511)
-		dy = 0;
-	//dy_q10_22 = (s32)lroundf(dy * 4194304.0f);
-	dy_q16_48 = (s64)llroundf(dy * 281474976710656.0f);
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_REG + chan*CHBASEADDR, dy_q16_48);
-	printf("Dy Q16.48     : %lld\r\n", (long long)dy_q16_48);
-	printf("Dy Q16.48 hex : 0x%016llX\r\n", (unsigned long long)dy_q16_48);
-	//xil_printf("Dy Q16.48 : %d\r\n",dy_q16_48);
-
-	dy_lo = (u32)(dy_q16_48 & 0xFFFFFFFF);
-	dy_hi = (u32)(((u64)dy_q16_48 >> 32) & 0xFFFFFFFF);
-	printf("dy_lo = %d   %x\r\n", dy_lo, dy_lo);
-	printf("dy hi = %d   %x\r\n", dy_hi, dy_hi);
-
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_LO_REG + chan*CHBASEADDR, (u32)dy_q16_48);
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_HI_REG + chan*CHBASEADDR, (u32)((u64)dy_q16_48 >> 32));
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_LO_REG + chan*CHBASEADDR, 0x556789ab);
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_HI_REG + chan*CHBASEADDR, 0x11223344);
-
-
-	//write the DeltaY per pt in Q10.22
-	if (abs(dy_per_curve_pt) > 511)
-		dy_per_curve_pt = 0;
-
-	//dy_per_pt_q10_22 = (s32)lroundf(dy_per_curve_pt * 4194304.0f);
-	dy_per_pt_q16_48 = (s64)llroundf(dy_per_curve_pt * 281474976710656.0f);
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_REG + chan*CHBASEADDR, dy_per_pt_q16_48);
-	//xil_printf("DyPerPt Q16.48 : %d\r\n",dy_per_pt_q16_48);
-	printf("DyPerPt Q16.48     : %lld\r\n", (long long)dy_per_pt_q16_48);
-	printf("DyPerPt Q16.48 hex : 0x%016llX\r\n", (unsigned long long)dy_per_pt_q16_48);
-
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_LO_REG + chan*CHBASEADDR, (u32)dy_per_pt_q16_48);
-	Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_HI_REG + chan*CHBASEADDR, (u32)((u64)dy_per_pt_q16_48 >> 32));
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_LO_REG + chan*CHBASEADDR, 0x12345678);
-	//Xil_Out32(XPAR_M_AXI_BASEADDR + SMOOTH_DY_PER_PT_HI_REG + chan*CHBASEADDR, 0x89abcdef);
-
-
-
-	//write the new setpoint to kick it off
-	Xil_Out32(XPAR_M_AXI_BASEADDR + DAC_SETPT_REG  + chan*CHBASEADDR, new_setpt);
-	xil_printf("Writing New SetPt: %d\r\n",new_setpt);
-
-
-	u32 i;
-	float dy0=0, sp0, sp1=0;
-
-	sp0 = cur_setpt;
-
-    for (i=0;i<total_pts;i++) {
-       if (i < curved_pts) {
-    	   dy0 = dy_per_curve_pt * i;
-           sp1 = sp0 + dy0;
-           sp0 = sp1;
-           if (i < 10)
-            printf("i: %6d   dy: %f    sp1: %f\r\n",i,dy0,sp1);
-       }
-       else if (i < linear_pts + curved_pts) {
-    	   sp1 = sp0 + dy;
-           sp0 = sp1;
-           //printf("i: %6d   dy: %f    sp1: %f\r\n",i,dy,sp1);
-       }
-       else {
-     	    dy0 = dy_per_curve_pt * (linear_pts + 2*curved_pts - i);
-            sp1 = sp0 + dy0;
-            sp0 = sp1;
-            if (i > total_pts-10)
-              printf("i: %6d   dy: %f    sp1: %f\r\n",i,dy0,sp1);
-        }
-
-    }
-    printf("i: %6d   dy: %f    sp1: %f\r\n",i,dy0,sp1);
 
 
 }
