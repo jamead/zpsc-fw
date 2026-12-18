@@ -31,6 +31,7 @@ entity smooth_cosine_ramp is
   port (
     clk           : in  std_logic;
     reset         : in  std_logic;
+    enb           : in  std_logic;
     tenkhz_trig   : in  std_logic;
     mode          : in  std_logic_vector(1 downto 0);
     cur_setpt     : in  signed(19 downto 0);
@@ -84,7 +85,7 @@ begin
   process (clk)
   begin
     if rising_edge(clk) then
-      if reset = '1' then
+      if reset = '1' or enb = '0' then
         state          <= IDLE;
         phase          <= NEG_PI;
         phase_inc_lat  <= (others => '0');

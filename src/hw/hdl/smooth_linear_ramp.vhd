@@ -31,6 +31,7 @@ entity smooth_linear_ramp is
   port (
     clk           : in  std_logic;
     reset         : in  std_logic;
+    enb           : in  std_logic;
     tenkhz_trig   : in  std_logic;
     mode          : in  std_logic_vector(1 downto 0);
     cur_setpt     : in  signed(19 downto 0);
@@ -76,6 +77,7 @@ architecture behv of smooth_linear_ramp is
   attribute mark_debug of cur_setpt          : signal is "true";
   attribute mark_debug of tenkhz_trig        : signal is "true";
   attribute mark_debug of new_setpt          : signal is "true";
+  attribute mark_debug of new_setpt_prev     : signal is "true";
   attribute mark_debug of linear_len         : signal is "true";
   attribute mark_debug of curved_len         : signal is "true";
   attribute mark_debug of dy                 : signal is "true";
@@ -88,6 +90,7 @@ architecture behv of smooth_linear_ramp is
   attribute mark_debug of ramp_curved_active : signal is "true";
   attribute mark_debug of ramp_linear_active : signal is "true";
   attribute mark_debug of cnt                : signal is "true";
+  attribute mark_debug of smooth_active      : signal is "true";
   
   
   
@@ -98,7 +101,7 @@ begin
   process (clk)
   begin
     if rising_edge(clk) then
-      if reset = '1' then
+      if reset = '1' or enb = '0' then
         state              <= IDLE;
         cnt                <= (others => '0');
         smooth_active      <= '0';
@@ -196,6 +199,7 @@ begin
               if cnt < total_len then
                 state <= EC_CALC_DY0;
               else
+                smooth_active <= '0';
                 state <= IDLE;
               end if;
             end if;

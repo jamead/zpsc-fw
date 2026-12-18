@@ -228,7 +228,7 @@ void Calc_WriteLinearSmooth(u32 chan, s32 new_setpt) {
 	u32 rampactive;
 
 	rampactive = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_RAMPACTIVE_REG + chan*CHBASEADDR);
-
+    xil_printf("Hi\r\n");
 	if (rampactive == 0) {
 	  xil_printf("In Write Linear Smooth...\r\n");
 	  xil_printf("Percent Curved: %d\r\n",percent_curved);

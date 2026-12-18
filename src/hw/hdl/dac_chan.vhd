@@ -139,6 +139,7 @@ smooth_cosine_mode: entity work.smooth_cosine_ramp
   port map (
     clk => clk,
     reset => reset,
+    enb => smoothramp_type,  --1=cosine
     tenkhz_trig => tenkhz_trig,
     mode => dac_cntrl.mode,
     cur_setpt => dac_setpt, 
@@ -154,6 +155,7 @@ smooth_linear_mode: entity work.smooth_linear_ramp
   port map (
     clk => clk,
     reset => reset,
+    enb => not smoothramp_type,  --0=linear
     tenkhz_trig => tenkhz_trig,
     mode => dac_cntrl.mode,
     cur_setpt => dac_setpt, 
