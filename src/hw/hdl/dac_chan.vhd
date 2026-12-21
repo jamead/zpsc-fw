@@ -85,6 +85,7 @@ begin
 
 --status readbacks
 dac_stat.dac_setpt <= signed(dac_data_rdbk); --dac_setpt;
+dac_stat.dac_setpt_raw <= dac_setpt_raw;
 dac_stat.active <= ramp_active or smooth_cosine_active or smooth_linear_active;
 
 
@@ -142,7 +143,7 @@ smooth_cosine_mode: entity work.smooth_cosine_ramp
     enb => smoothramp_type,  --1=cosine
     tenkhz_trig => tenkhz_trig,
     mode => dac_cntrl.mode,
-    cur_setpt => dac_setpt, 
+    cur_setpt => dac_setpt_raw, 
     new_setpt => dac_cntrl.setpoint, 
     phase_inc => dac_cntrl.smooth_phaseinc, 
     smooth_active => smooth_cosine_active,
@@ -158,7 +159,7 @@ smooth_linear_mode: entity work.smooth_linear_ramp
     enb => not smoothramp_type,  --0=linear
     tenkhz_trig => tenkhz_trig,
     mode => dac_cntrl.mode,
-    cur_setpt => dac_setpt, 
+    cur_setpt => dac_setpt_raw, 
     new_setpt => dac_cntrl.setpoint, 
     linear_len => dac_cntrl.linear_len,
     curved_len => dac_cntrl.curved_len,

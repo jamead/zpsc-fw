@@ -170,7 +170,7 @@ void Calc_WriteRaisedCosineSmooth(u32 chan, s32 new_setpt) {
 	  const u32 CORDIC_INIT_PHASE = 421657300U;
 
 
-      cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
+      cur_setpt = (s32)Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_RAW_REG + chan*CHBASEADDR);
 
 	  //calculate the length of the smooth length using the ramp rate scale factor
 	  ramp_rate = (scalefactors[chan-1].ampspersec / scalefactors[chan-1].dac_dccts) * CONVVOLTSTODACBITS;  // in bits/sec
@@ -235,7 +235,7 @@ void Calc_WriteLinearSmooth(u32 chan, s32 new_setpt) {
 	  percent_curved = (float)smoothramp_percentcurved / 100.0;
 
       xil_printf("\r\nCalculating Linear Smooth Ramp Values...\r\n");
-      cur_setpt = Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_REG + chan*CHBASEADDR);
+      cur_setpt = (s32)Xil_In32(XPAR_M_AXI_BASEADDR + DAC_CURRSETPT_RAW_REG + chan*CHBASEADDR);
       printf("Current Setpt: %d    %f\r\n", cur_setpt, cur_setpt*CONVDACBITSTOVOLTS);
       printf("New Setpt    : %d    %f\r\n", new_setpt, new_setpt*CONVDACBITSTOVOLTS);
 

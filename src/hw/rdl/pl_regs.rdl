@@ -804,6 +804,12 @@ reg {
     field {} val[32];
   } ps1_dac_smooth_dy_per_pt_lo @0x364; 
 
+  reg {
+    desc="PS1 DAC Current SetPt Raw ";
+    default sw = r;
+    default hw = w;
+    field {} val[32];
+  } ps1_dac_currsetpt_raw @0x368;
 
 
      
@@ -1397,6 +1403,13 @@ reg {
     field {} val[32];
   } ps2_dac_smooth_dy_per_pt_lo @0x564; 
 
+  reg {
+    desc="PS2 DAC Current SetPt Raw ";
+    default sw = r;
+    default hw = w;
+    field {} val[32];
+  } ps2_dac_currsetpt_raw @0x568;
+
 
 
 /**** Channel 3 *****/
@@ -1964,6 +1977,12 @@ reg {
     field {} val[32];
   } ps3_dac_smooth_dy_per_pt_lo @0x764; 
 
+  reg {
+    desc="PS3 DAC Current SetPt Raw ";
+    default sw = r;
+    default hw = w;
+    field {} val[32];
+  } ps3_dac_currsetpt_raw @0x768;
 
 
 
@@ -2534,6 +2553,13 @@ reg {
     default hw = r;    
     field {} val[32];
   } ps4_dac_smooth_dy_per_pt_lo @0x964; 
+
+  reg {
+    desc="PS4 DAC Current SetPt Raw ";
+    default sw = r;
+    default hw = w;
+    field {} val[32];
+  } ps4_dac_currsetpt_raw @0x968;
 
 
 

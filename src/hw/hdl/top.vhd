@@ -398,21 +398,21 @@ ps_regs: entity work.ps_io
 
     
 --store snapshot data to DDR 
---adc2ddr : entity work.axi4_write_adc
---  port map (
---    clk => pl_clk0,
---    reset => pl_reset,
---    trigger => tenkhz_trig, 
---    s_axi4_m2s => s_axi4_m2s,
---    s_axi4_s2m => s_axi4_s2m,
---    dcct_adcs => dcct_adcs,
---    mon_adcs => mon_adcs,
---    dac_stat => dac_stat,
---    fault_stat => fault_stat,
---    dig_cntrl => dig_cntrl,
---    dig_stat => dig_stat,
---    ss_buf_stat => ss_buf_stat       
---  );
+adc2ddr : entity work.axi4_write_adc
+  port map (
+    clk => pl_clk0,
+    reset => pl_reset,
+    trigger => tenkhz_trig, 
+    s_axi4_m2s => s_axi4_m2s,
+    s_axi4_s2m => s_axi4_s2m,
+    dcct_adcs => dcct_adcs,
+    mon_adcs => mon_adcs,
+    dac_stat => dac_stat,
+    fault_stat => fault_stat,
+    dig_cntrl => dig_cntrl,
+    dig_stat => dig_stat,
+    ss_buf_stat => ss_buf_stat       
+  );
 
 
 sys: component system

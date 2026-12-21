@@ -111,6 +111,7 @@
 #define SMOOTH_DY_LO_REG         0x15C     // Delta Y (in bits) for Linear portion (Q10.22 format)
 #define SMOOTH_DY_PER_PT_HI_REG  0x160     // Delta Y (in bits) for Curved portion (Q10.22 format)
 #define SMOOTH_DY_PER_PT_LO_REG  0x164     // Delta Y (in bits) for Curved portion (Q10.22 format)
+#define DAC_CURRSETPT_RAW_REG    0X168     // DAC Current SetPt Raw (Before Gain and Offset applied)
 #define MANCH_FIFO_RESET_REG     0x180     // Manchester decoded data fifo reset
 #define MANCH_FIFO_DATA_REG      0x184     // Manchester decoded data fifo data word
 #define MANCH_FIFO_WDCNT_REG     0x188     // Manchester decoded data fifo wordcount (Number of words currently in fifo)

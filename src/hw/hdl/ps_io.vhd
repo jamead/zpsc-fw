@@ -206,6 +206,7 @@ dac_cntrl.ps1.ramprun <= reg_o.ps1_dac_runramp.val.swacc or evr_trigs.inj_trig; 
 
 reg_i.ps1_dac_rampactive.val.data(0) <= dac_stat.ps1.active;
 reg_i.ps1_dac_currsetpt.val.data <= std_logic_vector(resize(signed(dac_stat.ps1.dac_setpt),32));
+reg_i.ps1_dac_currsetpt_raw.val.data <= std_logic_vector(resize(signed(dac_stat.ps1.dac_setpt_raw),32));
 
 dac_cntrl.ps1.smooth_phaseinc <= signed(reg_o.ps1_dac_smooth_phaseinc.val.data);
 dac_cntrl.ps1.linear_len <= reg_o.ps1_dac_smooth_linear_len.val.data;
@@ -314,6 +315,7 @@ dac_cntrl.ps2.ramprun <= reg_o.ps2_dac_runramp.val.swacc; --data(0);
 
 reg_i.ps2_dac_rampactive.val.data(0) <= dac_stat.ps2.active;
 reg_i.ps2_dac_currsetpt.val.data <= std_logic_vector(resize(signed(dac_stat.ps2.dac_setpt),32));
+reg_i.ps2_dac_currsetpt_raw.val.data <= std_logic_vector(resize(signed(dac_stat.ps2.dac_setpt_raw),32));
 
 dac_cntrl.ps2.smooth_phaseinc <= signed(reg_o.ps2_dac_smooth_phaseinc.val.data);
 dac_cntrl.ps2.linear_len <= reg_o.ps2_dac_smooth_linear_len.val.data;
@@ -419,6 +421,7 @@ dac_cntrl.ps3.ramprun <= reg_o.ps3_dac_runramp.val.swacc; --data(0);
 
 reg_i.ps3_dac_rampactive.val.data(0) <= dac_stat.ps3.active;
 reg_i.ps3_dac_currsetpt.val.data <= std_logic_vector(resize(signed(dac_stat.ps3.dac_setpt),32));
+reg_i.ps3_dac_currsetpt_raw.val.data <= std_logic_vector(resize(signed(dac_stat.ps3.dac_setpt_raw),32));
 
 dac_cntrl.ps3.smooth_phaseinc <= signed(reg_o.ps3_dac_smooth_phaseinc.val.data);
 dac_cntrl.ps3.linear_len <= reg_o.ps3_dac_smooth_linear_len.val.data;
@@ -525,6 +528,7 @@ dac_cntrl.ps4.ramprun <= reg_o.ps4_dac_runramp.val.swacc; --data(0);
 
 reg_i.ps4_dac_rampactive.val.data(0) <= dac_stat.ps4.active;
 reg_i.ps4_dac_currsetpt.val.data <= std_logic_vector(resize(signed(dac_stat.ps4.dac_setpt),32));
+reg_i.ps4_dac_currsetpt_raw.val.data <= std_logic_vector(resize(signed(dac_stat.ps4.dac_setpt_raw),32));
 
 dac_cntrl.ps4.smooth_phaseinc <= signed(reg_o.ps4_dac_smooth_phaseinc.val.data);
 dac_cntrl.ps4.linear_len <= reg_o.ps4_dac_smooth_linear_len.val.data;

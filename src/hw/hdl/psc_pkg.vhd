@@ -272,6 +272,7 @@ type t_dac_stat_onech is record
   active                : std_logic;
   cur_addr              : std_logic_vector(15 downto 0);
   dac_setpt             : signed(19 downto 0);
+  dac_setpt_raw         : signed(19 downto 0);
 end record;
 
 type t_dac_stat is record
